@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="Страница-открытка с кнопкой «Секретное сообщение». После нажатия из признаний в любви на разных языках складывается красное сердце на чёрном фоне.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+#intro{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;max-width:420px;margin:auto;padding:0 20px;box-sizing:border-box;font-size:14px;line-height:1.6;cursor:pointer}
+p{margin:0 0 6px;min-height:1.6em}
+.s{color:#d61f45}.ok{color:#2ee06b}.q{font-style:italic;margin-top:20px}
+button{font:bold 14px ui-monospace,Menlo,monospace;letter-spacing:1px;background:#c20f34;color:#fff;border:1px solid #ff4a6b;padding:14px 26px;margin:16px 0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+small{color:#888}
+canvas{position:fixed;inset:0;margin:auto;display:none}
+</style>
+</head>
+<body>
+<main id="intro">
+<p class="s" id="a"></p><p id="b"></p><p class="q" id="c"></p>
+<button id="go">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+<small>(или просто нажми в любом месте)</small>
+</main>
+<canvas id="h" role="img" aria-label="Сердце из слов «я тебя люблю» на разных языках"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+async function type(el,t){for(const ch of t){el.append(ch);await new Promise(r=>setTimeout(r,25))}}
+(async()=>{
+await type($('a'),'[system] Initializing heart.PROTOCOL_v2.0...');
+$('b').innerHTML='[status] <b class="ok">READY</b>';
+await type($('c'),'> Секретное сообщение для тебя, открой его');
+})();
+const W=['Я тебя люблю','I love you','Te amo','Je t’aime','Ti amo','Ich liebe dich','Eu te amo','Seni seviyorum','Kocham cię','Ik hou van jou','Jag älskar dig','Aku cinta kamu','Anh yêu em','Σ’ αγαπώ','愛してる','我爱你','사랑해','ฉันรักเธอ','मैं तुमसे प्यार करता हूँ','Я тебе кохаю'];
+const cv=$('h'),x=cv.getContext('2d');let words=[],start,raf;
+function build(){
+const s=Math.min(innerWidth*.96,innerHeight*.9,640),d=devicePixelRatio||1;
+cv.width=cv.height=s*d;cv.style.width=cv.style.height=s+'px';x.setTransform(d,0,0,d,0,0);
+const inside=(px,py)=>{const u=(px/s-.5)*2.4,v=(.46-py/s)*2.6;return (u*u+v*v-1)**3-u*u*v*v*v<=0};
+const k=s/400;words=[];let i=0;
+for(let n=0;n<9000;n++){
+const f=(n<1500?11:n<4000?9:7)*k,t=W[i%W.length];
+x.font=`bold ${f}px sans-serif`;
+const w=x.measureText(t).width,px=Math.random()*(s-w),py=Math.random()*(s-f);
+if(![0,.5,1].every(q=>inside(px+w*q,py)&&inside(px+w*q,py+f)))continue;
+if(words.some(o=>px<o.x+o.w+3*k&&px+w+3*k>o.x&&py<o.y+o.f+2*k&&py+f+2*k>o.y))continue;
+words.push({t,x:px,y:py,w,f,at:(1-py/s)*4000+Math.random()*700,c:Math.random()<.06?'#fff':'#e0203f'});i++;
+}}
+function draw(now){
+start??=now;const t=(now-start)%10000,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+x.clearRect(0,0,cv.width,cv.height);x.textBaseline='top';
+for(const o of words){
+const a=still?1:Math.max(0,Math.min(1,(t-o.at)/400,(9000+(1-o.at/4700)*600-t)/400));
+x.globalAlpha=a;x.fillStyle=o.c;x.font=`bold ${o.f}px sans-serif`;x.fillText(o.t,o.x,o.y);
+}
+if(!still)raf=requestAnimationFrame(draw);
+}
+function show(){
+if(cv.style.display==='block')return;
+$('intro').style.display='none';cv.style.display='block';build();raf=requestAnimationFrame(draw);
+}
+$('intro').onclick=show;
+addEventListener('resize',()=>{if(cv.style.display==='block'){cancelAnimationFrame(raf);build();start=null;raf=requestAnimationFrame(draw)}});
+</script>
+</body>
+</html>
